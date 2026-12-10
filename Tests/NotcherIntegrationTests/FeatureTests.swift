@@ -181,6 +181,35 @@ final class DeveloperModeTests: XCTestCase {
         let abandoned = await Task.detached { PermissionChannel.ask(request, path: path) }.value
         XCTAssertNil(abandoned)
     }
+    /// Answered in the terminal, the question leaves the notch and its hook ends as soon as the tool runs.
+    @MainActor func testQuestionAnsweredInTheTerminalLeavesTheNotch() async throws {
+        let model = try model(developer: true)
+        model.preferences.agentApprovals = true
+        let path = "/tmp/notcher-test-\(getpid())-\(UInt32.random(in: 0...99999)).sock"
+        model.agents.permissionPath = path
+        model.agents.start()
+        defer { model.agents.stop() }
+        let request = ClaudePermissionRequest(session: "s", tool: "Bash", summary: "npm test", toolKey: ClaudeToolKey.make(tool: "Bash", input: ["command": "npm test"]))
+        let hook = Task.detached { PermissionChannel.ask(request, path: path) }
+        for _ in 0..<200 where model.agents.permissionRequests.isEmpty { try await Task.sleep(for: .milliseconds(10)) }
+        XCTAssertEqual(model.agents.permissionRequests.map(\.request), [request])
+        // Another command finishing does not answer it.
+        model.agents.receive(ClaudeEvent(kind: .tool, session: "s", toolKey: ClaudeToolKey.make(tool: "Bash", input: ["command": "ls"])))
+        XCTAssertEqual(model.agents.permissionRequests.count, 1)
+        // The command itself ran: it was allowed in the terminal.
+        model.agents.receive(ClaudeEvent(kind: .tool, session: "s", toolKey: request.toolKey))
+        XCTAssertTrue(model.agents.permissionRequests.isEmpty)
+        let reply = await hook.value
+        XCTAssertEqual(reply, .pass, "the hook is released and leaves the decision already made in the terminal")
+    }
+    /// The relay between the hook process and the app keeps the key.
+    @MainActor func testRelayCarriesTheToolKey() {
+        let event = ClaudeEvent(kind: .tool, session: "s", detail: "commit", toolKey: "abc123")
+        var info: [AnyHashable: Any] = ["kind": event.kind.rawValue, "session": "s", "detail": "commit", "toolKey": "abc123"]
+        XCTAssertEqual(ClaudeRelay.event(from: info), event)
+        info["toolKey"] = nil
+        XCTAssertNil(ClaudeRelay.event(from: info)?.toolKey)
+    }
 }
 
 final class ClockWidgetTests: XCTestCase {

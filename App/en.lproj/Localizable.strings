@@ -416,7 +416,6 @@
 "Fin du maintien en éveil" = "Keep-awake period over";
 "Fin du minuteur" = "Timer finished";
 "Claude a terminé" = "Claude is done";
-"Claude attend ta réponse" = "Claude is waiting for you";
 "Commit, push, PR et déploiement" = "Commit, push, PR and deploy";
 "Commit créé" = "Committed";
 "Push envoyé" = "Pushed";
@@ -433,7 +432,6 @@
 "Captures et enregistrements de l’écran faits avec macOS." = "Screenshots and screen recordings taken with macOS.";
 "Dans la minute où il commence." = "Within the minute it starts.";
 "Quand Claude Code a fini de répondre." = "When Claude Code has finished answering.";
-"Quand Claude Code attend depuis un moment que tu reprennes." = "When Claude Code has been waiting a while for you to continue.";
 "Quand Claude crée un commit, pousse, ouvre une pull request ou déploie, et quand ça échoue." = "When Claude commits, pushes, opens a pull request or deploys, and when that fails.";
 "Veille de nouveau permise" = "Sleep allowed again";
 "Majuscules activées" = "Caps Lock on";

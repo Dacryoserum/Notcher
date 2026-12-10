@@ -416,7 +416,6 @@
 "Fin du maintien en éveil" = "Fin du maintien en éveil";
 "Fin du minuteur" = "Fin du minuteur";
 "Claude a terminé" = "Claude a terminé";
-"Claude attend ta réponse" = "Claude attend ta réponse";
 "Commit, push, PR et déploiement" = "Commit, push, PR et déploiement";
 "Commit créé" = "Commit créé";
 "Push envoyé" = "Push envoyé";
@@ -433,7 +432,6 @@
 "Captures et enregistrements de l’écran faits avec macOS." = "Captures et enregistrements de l’écran faits avec macOS.";
 "Dans la minute où il commence." = "Dans la minute où il commence.";
 "Quand Claude Code a fini de répondre." = "Quand Claude Code a fini de répondre.";
-"Quand Claude Code attend depuis un moment que tu reprennes." = "Quand Claude Code attend depuis un moment que tu reprennes.";
 "Quand Claude crée un commit, pousse, ouvre une pull request ou déploie, et quand ça échoue." = "Quand Claude crée un commit, pousse, ouvre une pull request ou déploie, et quand ça échoue.";
 "Veille de nouveau permise" = "Veille de nouveau permise";
 "Majuscules activées" = "Majuscules activées";

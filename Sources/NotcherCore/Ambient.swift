@@ -1,3 +1,4 @@
+import CryptoKit
 import Foundation
 
 /// What a Claude Code hook reports, reduced to the fields Notcher uses. Nothing of the conversation is kept.
@@ -14,8 +15,10 @@ public struct ClaudeEvent: Equatable, Sendable {
     /// The sub-agent an event comes from, and its kind ("Explore", "general-purpose"…).
     public var agent: String?
     public var agentType: String?
-    public init(kind: Kind, session: String, detail: String? = nil, agent: String? = nil, agentType: String? = nil) {
-        self.kind = kind; self.session = session; self.detail = detail; self.agent = agent; self.agentType = agentType
+    /// For a tool that ran: which use of which tool it was (`ClaudeToolKey`), never the tool's input itself.
+    public var toolKey: String?
+    public init(kind: Kind, session: String, detail: String? = nil, agent: String? = nil, agentType: String? = nil, toolKey: String? = nil) {
+        self.kind = kind; self.session = session; self.detail = detail; self.agent = agent; self.agentType = agentType; self.toolKey = toolKey
     }
     /// Reads the JSON a hook receives on its standard input.
     public static func parse(_ data: Data) -> ClaudeEvent? {
@@ -28,7 +31,11 @@ public struct ClaudeEvent: Equatable, Sendable {
            let command = (root["tool_input"] as? [String: Any])?["command"] as? String, command.count <= 20_000 {
             detail = ShipAction.classify(command)?.rawValue
         }
-        return ClaudeEvent(kind: kind, session: session, detail: detail, agent: short("agent_id"), agentType: short("agent_type"))
+        var toolKey: String?
+        if kind == .tool || kind == .toolFailure, let tool = root["tool_name"] as? String, !tool.isEmpty {
+            toolKey = ClaudeToolKey.make(tool: tool, input: root["tool_input"] as? [String: Any] ?? [:])
+        }
+        return ClaudeEvent(kind: kind, session: session, detail: detail, agent: short("agent_id"), agentType: short("agent_type"), toolKey: toolKey)
     }
 }
 
@@ -100,8 +107,22 @@ public struct ClaudePermissionRequest: Codable, Equatable, Sendable {
     public var note: String?
     /// Name of the folder the session works in.
     public var project: String?
-    public init(agent: Agent = .claude, session: String, tool: String, summary: String, note: String? = nil, project: String? = nil) {
-        self.agent = agent; self.session = session; self.tool = tool; self.summary = summary; self.note = note; self.project = project
+    /// Which use of which tool is asked about (`ClaudeToolKey`): the event of the tool running carries the same.
+    public var toolKey: String?
+    public init(agent: Agent = .claude, session: String, tool: String, summary: String, note: String? = nil, project: String? = nil, toolKey: String? = nil) {
+        self.agent = agent; self.session = session; self.tool = tool; self.summary = summary; self.note = note; self.project = project; self.toolKey = toolKey
+    }
+    /// Claude Code does not stop the hook when the question is answered in the terminal: what happens next in
+    /// the session tells that it is over. The tool ran (or failed), a new prompt came, the answer ended, or
+    /// Claude has been idle waiting for the user.
+    public func isSettled(by event: ClaudeEvent) -> Bool {
+        guard agent == .claude, event.session == session else { return false }
+        switch event.kind {
+        case .tool, .toolFailure: return toolKey != nil && event.toolKey == toolKey
+        case .prompt, .stop, .end: return true
+        case .attention: return event.detail == "idle_prompt"
+        case .subagentStart, .subagentStop: return false
+        }
     }
     /// Reads the JSON a `PermissionRequest` hook receives on its standard input.
     public static func parse(_ data: Data, agent: Agent = .claude) -> ClaudePermissionRequest? {
@@ -111,11 +132,10 @@ public struct ClaudePermissionRequest: Codable, Equatable, Sendable {
               let tool = root["tool_name"] as? String, !tool.isEmpty, tool.count <= 200 else { return nil }
         let input = root["tool_input"] as? [String: Any] ?? [:]
         func text(_ key: String) -> String? { (input[key] as? String).flatMap { $0.isEmpty ? nil : $0 } }
-        let subject = text("command") ?? text("file_path") ?? text("notebook_path") ?? text("url") ?? text("query") ?? text("pattern") ?? text("path")
-            ?? input.keys.sorted().lazy.compactMap { text($0) }.first ?? ""
+        let subject = ClaudeToolKey.subject(of: input)
         let project = (root["cwd"] as? String).map { ($0 as NSString).lastPathComponent }.flatMap { $0.isEmpty || $0 == "/" ? nil : $0 }
         return ClaudePermissionRequest(agent: agent, session: session, tool: tool, summary: clipped(subject, to: 600), note: text("description").map { clipped($0, to: 200) },
-                                       project: project.map { clipped($0, to: 80) })
+                                       project: project.map { clipped($0, to: 80) }, toolKey: ClaudeToolKey.make(tool: tool, input: input))
     }
     private static func clipped(_ text: String, to limit: Int) -> String {
         let flat = text.replacingOccurrences(of: "\r\n", with: "\n")
@@ -126,6 +146,21 @@ public struct ClaudePermissionRequest: Codable, Equatable, Sendable {
         guard tool.hasPrefix("mcp__") else { return tool }
         let parts = tool.dropFirst(5).components(separatedBy: "__")
         return parts.count >= 2 ? parts[0] + " · " + parts.dropFirst().joined(separator: "__") : tool
+    }
+}
+
+/// One use of a tool, reduced to a short digest of the tool's name and what it acts on: the same command
+/// asked about and then run gives the same key. Events travel between processes as broadcast notifications,
+/// so the command itself never goes with them.
+public enum ClaudeToolKey {
+    public static func make(tool: String, input: [String: Any]) -> String {
+        SHA256.hash(data: Data((tool + "\n" + subject(of: input)).utf8)).prefix(12).map { String(format: "%02x", $0) }.joined()
+    }
+    /// The command, the file or the address a tool acts on.
+    static func subject(of input: [String: Any]) -> String {
+        func text(_ key: String) -> String? { (input[key] as? String).flatMap { $0.isEmpty ? nil : $0 } }
+        return text("command") ?? text("file_path") ?? text("notebook_path") ?? text("url") ?? text("query") ?? text("pattern") ?? text("path")
+            ?? input.keys.sorted().lazy.compactMap { text($0) }.first ?? ""
     }
 }
 

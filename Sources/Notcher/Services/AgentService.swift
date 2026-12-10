@@ -134,12 +134,12 @@ import NotcherCore
     /// When a session last finished answering: the Agents page celebrates for a moment.
     @Published private(set) var claudeFinishedAt: Date?
     var onClaudeFinished: (() -> Void)?
-    /// Claude has finished and has been waiting on the user for a while ("idle_prompt").
-    var onClaudeIdle: (() -> Void)?
     /// A shell command run by Claude committed, pushed, opened a pull request or deployed; `failed` when it did not work.
     var onShip: ((ShipAction, _ failed: Bool) -> Void)?
     var onPermissionRequest: (() -> Void)?
     private let permissions = PermissionServer()
+    /// Where the permission hook finds the app; the tests use a shorter one (socket paths are limited).
+    var permissionPath = PermissionChannel.path
     private var sessions = ClaudeSessions()
     private var claudeObserver: NSObjectProtocol?
     private var alerted = Set<String>()
@@ -154,7 +154,7 @@ import NotcherCore
         permissions.onRequest = { [weak self] id, request in self?.ask(id, request) }
         permissions.onGone = { [weak self] id in self?.permissionRequests.removeAll { $0.id == id } }
         // Without the socket the hook finds nobody and Claude Code asks in the terminal, as it always did.
-        try? permissions.start()
+        try? permissions.start(path: permissionPath)
         claudeObserver = DistributedNotificationCenter.default().addObserver(forName: ClaudeRelay.name, object: nil, queue: .main) { [weak self] note in
             guard let event = ClaudeRelay.event(from: note.userInfo) else { return }
             Task { @MainActor in self?.receive(event) }
@@ -176,11 +176,11 @@ import NotcherCore
     }
     func receive(_ event: ClaudeEvent, at now: Date = Date()) {
         guard preferences.developerMode else { return }
+        settlePermissions(after: event)
         let finished = sessions.apply(event, at: now)
         if event.kind == .prompt { claudePromptAt = now }
         publishSessions()
         if finished { claudeFinishedAt = now; onClaudeFinished?() }
-        if event.kind == .attention, event.detail == "idle_prompt" { onClaudeIdle?() }
         if event.kind == .tool || event.kind == .toolFailure, let action = event.detail.flatMap(ShipAction.init(rawValue:)) { onShip?(action, event.kind == .toolFailure) }
     }
     private func publishSessions() {
@@ -198,6 +198,14 @@ import NotcherCore
     func releasePermissions() {
         for pending in permissionRequests { permissions.reply(pending.id, .pass) }
         permissionRequests = []
+    }
+    /// A question answered in the terminal leaves its hook running (Claude Code does not stop it): the card
+    /// goes once the session shows it moved on, and the hook is released.
+    private func settlePermissions(after event: ClaudeEvent) {
+        let settled = permissionRequests.filter { $0.request.isSettled(by: event) }.map(\.id)
+        guard !settled.isEmpty else { return }
+        for id in settled { permissions.reply(id, .pass) }
+        permissionRequests.removeAll { settled.contains($0.id) }
     }
     private func ask(_ id: UUID, _ request: ClaudePermissionRequest) {
         guard preferences.developerMode, preferences.agentApprovals else { permissions.reply(id, .pass); return }
