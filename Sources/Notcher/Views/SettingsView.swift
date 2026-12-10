@@ -545,7 +545,6 @@ private func alertDetail(_ alert: NotchAlert) -> String? {
     case .screenshot: return "Captures enregistrées ou copiées, avec macOS ou Shottr, CleanShot…"
     case .calendar: return "Dans la minute où il commence."
     case .claudeDone: return "Quand Claude Code a fini de répondre."
-    case .claudeIdle: return "Quand Claude Code attend depuis un moment que tu reprennes."
     case .claudeShipped: return "Quand Claude crée un commit, pousse, ouvre une pull request ou déploie, et quand ça échoue."
     default: return nil
     }

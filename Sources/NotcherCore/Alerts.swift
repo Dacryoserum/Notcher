@@ -3,14 +3,14 @@ import Foundation
 /// Every kind of event the closed notch can announce. Each one can be turned off on its own in the settings.
 public enum NotchAlert: String, CaseIterable, Identifiable, Sendable {
     case volume, brightness, capsLock, power, battery, headphones, network, microphone, camera, screenshot, download
-    case calendar, awake, timer, claudeDone, claudeIdle, claudeShipped
+    case calendar, awake, timer, claudeDone, claudeShipped
     public var id: String { rawValue }
     public enum Group: CaseIterable, Sendable { case mac, activity, claude }
     public var group: Group {
         switch self {
         case .volume, .brightness, .capsLock, .power, .battery, .headphones, .network: return .mac
         case .microphone, .camera, .screenshot, .download, .calendar, .awake, .timer: return .activity
-        case .claudeDone, .claudeIdle, .claudeShipped: return .claude
+        case .claudeDone, .claudeShipped: return .claude
         }
     }
     /// French text, translated where it is displayed.
@@ -31,7 +31,6 @@ public enum NotchAlert: String, CaseIterable, Identifiable, Sendable {
         case .awake: return "Fin du maintien en éveil"
         case .timer: return "Fin du minuteur"
         case .claudeDone: return "Claude a terminé"
-        case .claudeIdle: return "Claude attend ta réponse"
         case .claudeShipped: return "Commit, push, PR et déploiement"
         }
     }
@@ -52,7 +51,6 @@ public enum NotchAlert: String, CaseIterable, Identifiable, Sendable {
         case .awake: return "cup.and.saucer.fill"
         case .timer: return "timer"
         case .claudeDone: return "checkmark.circle.fill"
-        case .claudeIdle: return "bubble.left.fill"
         case .claudeShipped: return "arrow.up.circle.fill"
         }
     }

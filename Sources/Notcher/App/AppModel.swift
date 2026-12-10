@@ -272,10 +272,6 @@ struct NotchAmbient: Equatable {
             guard let self, self.preferences.allows(.screenshot) else { return }
             self.showActivity(.init(symbol: "camera.viewfinder", title: "Capture copiée"), seconds: 2.5)
         }
-        agents.onClaudeIdle = { [weak self] in
-            guard let self, self.preferences.allows(.claudeIdle) else { return }
-            self.showActivity(.init(symbol: "asterisk", title: "", color: Theme.orange, artwork: ClaudeMark.icon, mark: "bubble.left.fill", markColor: Theme.orange), seconds: 4)
-        }
         agents.onShip = { [weak self] action, failed in
             guard let self, self.preferences.allows(.claudeShipped) else { return }
             self.showActivity(.init(symbol: "asterisk", title: failed ? action.failure : action.title, color: Theme.orange, artwork: ClaudeMark.icon,
