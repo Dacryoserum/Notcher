@@ -73,7 +73,7 @@ import UserNotifications
 }
 
 @MainActor final class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCenterDelegate {
-    let model = AppModel()
+    let model: AppModel
     private var controller: NotchController?
     private var statusItem: NSStatusItem?
     private var settingsWindow: NSWindow?
@@ -81,10 +81,109 @@ import UserNotifications
     private var hotKey: EventHotKeyRef?
     private var hotKeyHandler: EventHandlerRef?
     private var toggleItem: NSMenuItem?
+    /// Nothing of Notcher runs before a licence is found: `startNotcher()` waits for the gate.
+    let gate: LicenseGate
+    private(set) var started = false
+    private(set) var licenseWindow: NSWindow?
+    private(set) var lockedItem: NSStatusItem?
+    private var licenseTimer: Timer?
+
+    /// The tests hand in their own model and licence; the app uses the real ones.
+    init(model: AppModel? = nil, gate: LicenseGate? = nil) {
+        self.model = model ?? AppModel(); self.gate = gate ?? LicenseGate(sesame: Licensing.makeSesame())
+        super.init()
+    }
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         UNUserNotificationCenter.current().delegate = self
+        NSApp.mainMenu = Self.makeMainMenu()
+        startLicensing()
+    }
+
+    /// An accessory app shows no menu bar, but ⌘X ⌘C ⌘V ⌘A still go through the main menu: without
+    /// an Edit menu, nothing can be pasted into a text field (the licence key, first of all).
+    static func makeMainMenu() -> NSMenu {
+        let bar = NSMenu()
+        bar.addItem(NSMenuItem()) // The first item is always the app menu.
+        let editItem = NSMenuItem()
+        let edit = NSMenu(title: L("Édition"))
+        edit.addItem(withTitle: L("Couper"), action: #selector(NSText.cut(_:)), keyEquivalent: "x")
+        edit.addItem(withTitle: L("Copier"), action: #selector(NSText.copy(_:)), keyEquivalent: "c")
+        edit.addItem(withTitle: L("Coller"), action: #selector(NSText.paste(_:)), keyEquivalent: "v")
+        edit.addItem(withTitle: L("Tout sélectionner"), action: #selector(NSText.selectAll(_:)), keyEquivalent: "a")
+        editItem.submenu = edit
+        bar.addItem(editItem)
+        return bar
+    }
+
+    // MARK: Licence
+
+    /// Reads the licence, then starts Notcher or shows the licence window.
+    func startLicensing() {
         model.openSettings = { [weak self] in self?.showSettings() }
+        model.license = gate
+        gate.onUnlock = { [weak self] in self?.unlock() }
+        gate.onLock = { [weak self] in self?.lock() }
+        Task { await gate.check() }
+        // Offline the check stays on this Mac; online the SDK renews the token once a day. A licence
+        // deactivated or revoked elsewhere locks the app within the hour.
+        licenseTimer = Timer.scheduledTimer(withTimeInterval: 3600, repeats: true) { [weak self] _ in
+            Task { @MainActor in await self?.gate.check() }
+        }
+        licenseTimer?.tolerance = 300
+    }
+
+    private func unlock() {
+        licenseWindow?.close(); licenseWindow = nil
+        if let lockedItem { NSStatusBar.system.removeStatusItem(lockedItem); self.lockedItem = nil }
+        guard !started else { return }
+        started = true
+        startNotcher()
+    }
+    /// At launch: only the licence window, a small menu and the updater. Once Notcher runs, it starts
+    /// again instead, and comes back locked: simpler and safer than taking every service down by hand.
+    private func lock() {
+        if started { relaunch(); return }
+        buildLockedMenu()
+        showLicenseWindow()
+        // Updates never need a licence: a broken version can always be replaced.
+        model.updates.start()
+    }
+    func relaunch() {
+        let bundle = Bundle.main.bundleURL
+        guard bundle.pathExtension == "app" else { NSApp.terminate(nil); return }
+        UpdateService.relaunchApplication(bundle)
+    }
+    @objc func showLicenseWindow() {
+        if let licenseWindow { licenseWindow.makeKeyAndOrderFront(nil); NSApp.activate(ignoringOtherApps: true); return }
+        let window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 460, height: 300), styleMask: [.titled, .closable], backing: .buffered, defer: false)
+        window.title = L("Licence Notcher"); window.isReleasedWhenClosed = false
+        let host = NSHostingView(rootView: LicenseWindowView(updates: model.updates, gate: gate))
+        host.sizingOptions = [.preferredContentSize]
+        window.contentView = host
+        window.center(); window.makeKeyAndOrderFront(nil); licenseWindow = window
+        NSApp.activate(ignoringOtherApps: true)
+    }
+    private func buildLockedMenu() {
+        guard lockedItem == nil else { return }
+        let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
+        item.button?.image = NSImage(systemSymbolName: "rectangle.topthird.inset.filled", accessibilityDescription: "Notcher")
+        let menu = NSMenu()
+        let license = NSMenuItem(title: L("Licence de Notcher…"), action: #selector(showLicenseWindow), keyEquivalent: "")
+        license.target = self; menu.addItem(license)
+        let update = NSMenuItem(title: L("Rechercher une mise à jour"), action: #selector(checkForUpdateWhileLocked), keyEquivalent: "")
+        update.target = self; menu.addItem(update)
+        menu.addItem(.separator())
+        menu.addItem(NSMenuItem(title: L("Quitter Notcher"), action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q"))
+        item.menu = menu; lockedItem = item
+    }
+    /// The answer appears in the licence window, with the button that installs it.
+    @objc func checkForUpdateWhileLocked() {
+        model.updates.check()
+        showLicenseWindow()
+    }
+
+    private func startNotcher() {
         let args = CommandLine.arguments
         if let index = args.firstIndex(of: "--record-demo") {
             DemoRecorder.run(output: args.indices.contains(index + 1) ? args[index + 1] : "demo.mp4")
@@ -123,13 +222,15 @@ import UserNotifications
         return .terminateLater
     }
     func applicationWillTerminate(_ notification: Notification) {
-        model.stop(); controller?.stop()
+        if started { model.stop() } else { model.updates.stop() }
+        controller?.stop()
         if let hotKey { UnregisterEventHotKey(hotKey) }
         if let hotKeyHandler { RemoveEventHandler(hotKeyHandler) }
     }
     /// Opening the app again from the Finder shows the panel instead of doing nothing.
     func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {
-        controller?.open(); return false
+        if started { controller?.open() } else if gate.isLocked { showLicenseWindow() }
+        return false
     }
     func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool { CommandLine.arguments.contains("--preview") }
     func userNotificationCenter(_ center: UNUserNotificationCenter, willPresent notification: UNNotification) async -> UNNotificationPresentationOptions { [.banner, .sound] }

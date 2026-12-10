@@ -478,3 +478,52 @@
 "Connecté" = "Connected";
 "hé !" = "hey!";
 "clac" = "slam";
+
+/* Licence */
+"Licence" = "License";
+"Licence Notcher" = "Notcher License";
+"Licence de Notcher…" = "Notcher License…";
+"Acheter Notcher (5 €)" = "Buy Notcher (€5)";
+"Notcher est activé sur ce Mac" = "Notcher is activated on this Mac";
+"Saisis la clé reçue par e-mail après l’achat pour débloquer Notcher." = "Enter the key you received by email after your purchase to unlock Notcher.";
+"5 € · achat unique · 2 Mac · mises à jour comprises" = "€5 · one-time purchase · 2 Macs · updates included";
+"Rechercher une mise à jour" = "Check for Updates";
+"Désactivation…" = "Deactivating…";
+"Désactiver ce Mac" = "Deactivate This Mac";
+"Désactiver" = "Deactivate";
+"Une licence vaut pour 2 Mac. Désactiver ce Mac libère sa place pour un autre ; ta clé reste valable." = "A license covers 2 Macs. Deactivating this Mac frees its seat for another one; your key stays valid.";
+"Désactiver Notcher sur ce Mac ?" = "Deactivate Notcher on this Mac?";
+"Notcher se bloquera jusqu’à ce que tu saisisses de nouveau ta clé." = "Notcher will lock until you enter your key again.";
+"Saisis ta clé pour débloquer Notcher." = "Enter your key to unlock Notcher.";
+
+"Notcher est activé" = "Notcher is activated";
+"Notcher n’est pas activé" = "Notcher is not activated";
+"Test" = "Test";
+"Achat unique · mises à jour comprises, à vie" = "One-time purchase · lifetime updates included";
+"Ce Mac" = "This Mac";
+"Non activé" = "Not activated";
+"Activé avec la licence %@" = "Activated with license %@";
+
+"Cette clé n’existe pas. Vérifie-la dans l’e-mail reçu après l’achat." = "This key does not exist. Check it in the email you received after buying.";
+"Cette clé de test ne marche pas avec cette version de Notcher." = "This test key does not work with this version of Notcher.";
+"Cette licence est déjà active sur 2 Mac. Désactive-en un (dans ses Réglages ou depuis ton espace client), puis réessaie." = "This license is already active on 2 Macs. Deactivate one (in its Settings or from your customer portal), then try again.";
+"Cette licence a été révoquée." = "This license has been revoked.";
+"Cette licence est suspendue." = "This license is suspended.";
+"Cette licence a expiré." = "This license has expired.";
+"Ce Mac a été désactivé. Active-le de nouveau avec ta clé." = "This Mac was deactivated. Activate it again with your key.";
+"Trop d’essais. Patiente quelques minutes, puis réessaie." = "Too many attempts. Wait a few minutes, then try again.";
+"Pas de connexion au serveur de licences. Vérifie ta connexion Internet, puis réessaie." = "Can’t reach the license server. Check your internet connection, then try again.";
+"Les licences de test ne marchent que dans les versions de développement." = "Test licenses only work in development builds.";
+"Ce Mac n’a pas pu être identifié." = "This Mac could not be identified.";
+"Le serveur de licences a renvoyé une licence invalide." = "The license server returned an invalid license.";
+"Saisis ta clé de licence." = "Enter your license key.";
+"Ta licence a expiré." = "Your license has expired.";
+"Connecte-toi à Internet pour vérifier ta licence." = "Connect to the internet to check your license.";
+"La date et l’heure de ton Mac semblent fausses. Corrige-les pour utiliser Notcher." = "Your Mac’s date and time look wrong. Fix them to use Notcher.";
+"Ta licence n’a pas pu être vérifiée. Saisis de nouveau ta clé." = "Your license could not be checked. Enter your key again.";
+
+/* Menu Édition (raccourcis clavier) */
+"Édition" = "Edit";
+"Couper" = "Cut";
+"Coller" = "Paste";
+"Tout sélectionner" = "Select All";

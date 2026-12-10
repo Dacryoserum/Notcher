@@ -7,14 +7,14 @@
 **Your MacBook's notch, turned into a workspace.**
 
 Music, a file shelf, text sheets, your AI coding quotas and a dozen small tools, one hover away.<br>
-Native SwiftUI + AppKit · no dependencies · everything stays on your Mac.
+Native SwiftUI + AppKit · €5, once · your data stays on your Mac.
 
 [![Latest release](https://img.shields.io/github/v/release/Dacryoserum/Notcher?label=release&color=B3EDA8)](https://github.com/Dacryoserum/Notcher/releases/latest)
 ![macOS 14+](https://img.shields.io/badge/macOS-14%2B-black?logo=apple)
 ![Swift](https://img.shields.io/badge/Swift-5.9-F05138?logo=swift&logoColor=white)
 [![CI](https://github.com/Dacryoserum/Notcher/actions/workflows/ci.yml/badge.svg)](https://github.com/Dacryoserum/Notcher/actions/workflows/ci.yml)
 
-[**Download for Apple silicon**](https://github.com/Dacryoserum/Notcher/releases/latest) · [Build from source](#build-from-source) · [Français](README.fr.md)
+[**Buy a license, €5**](https://api.sesamekeys.dev/pay/notcher/notcher) · [Download for Apple silicon](https://github.com/Dacryoserum/Notcher/releases/latest) · [Build from source](#build-from-source) · [Français](README.fr.md)
 
 <br>
 
@@ -55,18 +55,24 @@ Native SwiftUI + AppKit · no dependencies · everything stays on your Mac.
 
 **Tools** — Pomodoro with a task list, a month calendar, a camera mirror, clipboard history (memory only, off by default), your Shortcuts, system controls (volume and output, brightness, keep awake for a set time, Bluetooth devices), a teleprompter that reads a sheet, and an image converter to PNG, JPEG, WebP, TIFF or PDF.
 
+## Price
+
+**€5, once.** A license works on 2 Macs, for life, with every update included. No subscription and no trial: without a license, Notcher only opens its license window.
+
+[**Buy a license**](https://api.sesamekeys.dev/pay/notcher/notcher). The key arrives by email; paste it when Notcher first opens. To move it to another Mac, deactivate the old one in **Settings → Behavior → License**, or from the customer portal linked in your purchase email. Payment and licenses are handled by [Sésame](https://sesamekeys.dev).
+
 ## Install
 
 1. Download `Notcher-<version>-macos-arm64.dmg` from the [latest release](https://github.com/Dacryoserum/Notcher/releases/latest).
 2. Open it and drag **Notcher** onto **Applications**.
-3. Open it. Notcher lives in the menu bar, with no Dock icon.
+3. Open it and paste your license key. Notcher lives in the menu bar, with no Dock icon.
 
 > [!NOTE]
 > The app is signed ad hoc and not notarized. If macOS blocks the first launch, open **System Settings → Privacy & Security** and click **Open Anyway**. You only need to do this once.
 
 Requires **macOS 14 Sonoma or later**. The release is built for Apple silicon; on an Intel Mac, [build from source](#build-from-source). Notcher works best on a Mac with a notch, and draws one on other screens.
 
-Notcher updates itself: it checks GitHub once a day, shows a green dot in the panel when a version is ready, and installs it in one click from Settings. Every download is checked against a SHA-256 checksum and an ed25519 signature before it is installed.
+Notcher updates itself: it checks GitHub once a day, shows a green dot in the panel when a version is ready, and installs it in one click from Settings. Every download is checked against a SHA-256 checksum and an ed25519 signature before it is installed. Updates never need a license: even locked, Notcher can install a new version from its menu.
 
 ## Using it
 
@@ -92,11 +98,11 @@ Turn on Codex in **Settings → Services**. Notcher finds the `codex` CLI on its
 
 ## Privacy
 
-Your sheets, shelf and settings stay on your Mac, in `~/Library/Application Support/Notcher`. There is no account, no analytics and no tracking. Notcher only goes online to check GitHub for updates and to fetch the cover art your music player points to. Clipboard history stays in memory and is cleared when you turn it off. Calendar, camera and automation access are asked for only when you use the feature that needs them.
+Your sheets, shelf and settings stay on your Mac, in `~/Library/Application Support/Notcher`. There is no account, no analytics and no tracking. Notcher goes online to check GitHub for updates, to fetch the cover art your music player points to, and to check its license with Sésame (`api.sesamekeys.dev`) when you activate it and then about once a day. The license check sends the key, a hashed identifier of the Mac (the hardware ID itself never leaves it), the Mac's name and the macOS and Notcher versions. Once activated, Notcher keeps working offline for up to 14 days between checks. Clipboard history stays in memory and is cleared when you turn it off. Calendar, camera and automation access are asked for only when you use the feature that needs them.
 
 ## Build from source
 
-You need the Xcode Command Line Tools (`xcode-select --install`). The build targets the Mac you build on, Apple silicon or Intel.
+You need the Xcode Command Line Tools (`xcode-select --install`). The build targets the Mac you build on, Apple silicon or Intel. A build from source asks for a license like the release does.
 
 ```sh
 git clone https://github.com/Dacryoserum/Notcher.git
@@ -108,15 +114,17 @@ open dist/Notcher.app
 ### Development
 
 ```sh
-./Scripts/run.sh            # debug build, quits the running copy, starts the new one
+./Scripts/run.sh            # debug build, quits the running copy, starts the new one (needs a TEST- license)
 ./Scripts/test.sh           # unit and integration tests
 ./Scripts/record-demo.sh    # re-records the video and screenshots in docs/media (needs ffmpeg)
 ```
 
+Debug builds use Sésame's test mode and only accept `TEST-` keys; release builds use the live product and refuse test keys.
+
 | Path | |
 |---|---|
 | `Sources/NotcherCore` | Logic without UI: shelf storage, widget grid, usage parsing, updates, shortcuts. Fully unit tested. |
-| `Sources/Notcher/App` | App lifecycle, the notch window and its geometry, the demo recorder. |
+| `Sources/Notcher/App` | App lifecycle, the license gate, the notch window and its geometry, the demo recorder. |
 | `Sources/Notcher/Services` | Media, system, calendar, agents, storage, updates. |
 | `Sources/Notcher/Views` | SwiftUI views for each tab and the settings. |
 | `App/` | `Info.plist`, icon, and the English and French strings. French is the source language. |
@@ -137,4 +145,6 @@ The release notes shown in the app come from `RELEASE_NOTES.md`. The private key
 
 Notcher is an independent project, inspired by [NotchNook](https://lo.cafe/notchnook). It shares none of its code, assets or branding.
 
-© Dacryoserum. All rights reserved. The source is published so you can read it, build it and report issues; no licence to reuse it is granted.
+## License
+
+© Dacryoserum. The source is available under the [Functional Source License 1.1, MIT Future License](LICENSE) (FSL-1.1-MIT): you can read it, build it, change it and use it for anything except a competing product. Each version becomes MIT two years after its release. The app itself is sold: a build from source asks for a license key too.

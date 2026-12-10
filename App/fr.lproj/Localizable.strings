@@ -478,3 +478,52 @@
 "Connecté" = "Connecté";
 "hé !" = "hé !";
 "clac" = "clac";
+
+/* Licence */
+"Licence" = "Licence";
+"Licence Notcher" = "Licence Notcher";
+"Licence de Notcher…" = "Licence de Notcher…";
+"Acheter Notcher (5 €)" = "Acheter Notcher (5 €)";
+"Notcher est activé sur ce Mac" = "Notcher est activé sur ce Mac";
+"Saisis la clé reçue par e-mail après l’achat pour débloquer Notcher." = "Saisis la clé reçue par e-mail après l’achat pour débloquer Notcher.";
+"5 € · achat unique · 2 Mac · mises à jour comprises" = "5 € · achat unique · 2 Mac · mises à jour comprises";
+"Rechercher une mise à jour" = "Rechercher une mise à jour";
+"Désactivation…" = "Désactivation…";
+"Désactiver ce Mac" = "Désactiver ce Mac";
+"Désactiver" = "Désactiver";
+"Une licence vaut pour 2 Mac. Désactiver ce Mac libère sa place pour un autre ; ta clé reste valable." = "Une licence vaut pour 2 Mac. Désactiver ce Mac libère sa place pour un autre ; ta clé reste valable.";
+"Désactiver Notcher sur ce Mac ?" = "Désactiver Notcher sur ce Mac ?";
+"Notcher se bloquera jusqu’à ce que tu saisisses de nouveau ta clé." = "Notcher se bloquera jusqu’à ce que tu saisisses de nouveau ta clé.";
+"Saisis ta clé pour débloquer Notcher." = "Saisis ta clé pour débloquer Notcher.";
+
+"Notcher est activé" = "Notcher est activé";
+"Notcher n’est pas activé" = "Notcher n’est pas activé";
+"Test" = "Test";
+"Achat unique · mises à jour comprises, à vie" = "Achat unique · mises à jour comprises, à vie";
+"Ce Mac" = "Ce Mac";
+"Non activé" = "Non activé";
+"Activé avec la licence %@" = "Activé avec la licence %@";
+
+"Cette clé n’existe pas. Vérifie-la dans l’e-mail reçu après l’achat." = "Cette clé n’existe pas. Vérifie-la dans l’e-mail reçu après l’achat.";
+"Cette clé de test ne marche pas avec cette version de Notcher." = "Cette clé de test ne marche pas avec cette version de Notcher.";
+"Cette licence est déjà active sur 2 Mac. Désactive-en un (dans ses Réglages ou depuis ton espace client), puis réessaie." = "Cette licence est déjà active sur 2 Mac. Désactive-en un (dans ses Réglages ou depuis ton espace client), puis réessaie.";
+"Cette licence a été révoquée." = "Cette licence a été révoquée.";
+"Cette licence est suspendue." = "Cette licence est suspendue.";
+"Cette licence a expiré." = "Cette licence a expiré.";
+"Ce Mac a été désactivé. Active-le de nouveau avec ta clé." = "Ce Mac a été désactivé. Active-le de nouveau avec ta clé.";
+"Trop d’essais. Patiente quelques minutes, puis réessaie." = "Trop d’essais. Patiente quelques minutes, puis réessaie.";
+"Pas de connexion au serveur de licences. Vérifie ta connexion Internet, puis réessaie." = "Pas de connexion au serveur de licences. Vérifie ta connexion Internet, puis réessaie.";
+"Les licences de test ne marchent que dans les versions de développement." = "Les licences de test ne marchent que dans les versions de développement.";
+"Ce Mac n’a pas pu être identifié." = "Ce Mac n’a pas pu être identifié.";
+"Le serveur de licences a renvoyé une licence invalide." = "Le serveur de licences a renvoyé une licence invalide.";
+"Saisis ta clé de licence." = "Saisis ta clé de licence.";
+"Ta licence a expiré." = "Ta licence a expiré.";
+"Connecte-toi à Internet pour vérifier ta licence." = "Connecte-toi à Internet pour vérifier ta licence.";
+"La date et l’heure de ton Mac semblent fausses. Corrige-les pour utiliser Notcher." = "La date et l’heure de ton Mac semblent fausses. Corrige-les pour utiliser Notcher.";
+"Ta licence n’a pas pu être vérifiée. Saisis de nouveau ta clé." = "Ta licence n’a pas pu être vérifiée. Saisis de nouveau ta clé.";
+
+/* Menu Édition (raccourcis clavier) */
+"Édition" = "Édition";
+"Couper" = "Couper";
+"Coller" = "Coller";
+"Tout sélectionner" = "Tout sélectionner";

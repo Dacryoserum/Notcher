@@ -7,14 +7,14 @@
 **Le notch de ton MacBook devient un espace de travail.**
 
 La musique, un dépôt de fichiers, des fiches texte, tes quotas d'agents de code et une dizaine de petits outils, à un survol.<br>
-SwiftUI + AppKit natif · aucune dépendance · tout reste sur ton Mac.
+SwiftUI + AppKit natif · 5 €, une fois · tes données restent sur ton Mac.
 
 [![Dernière version](https://img.shields.io/github/v/release/Dacryoserum/Notcher?label=version&color=B3EDA8)](https://github.com/Dacryoserum/Notcher/releases/latest)
 ![macOS 14+](https://img.shields.io/badge/macOS-14%2B-black?logo=apple)
 ![Swift](https://img.shields.io/badge/Swift-5.9-F05138?logo=swift&logoColor=white)
 [![CI](https://github.com/Dacryoserum/Notcher/actions/workflows/ci.yml/badge.svg)](https://github.com/Dacryoserum/Notcher/actions/workflows/ci.yml)
 
-[**Télécharger pour Apple silicon**](https://github.com/Dacryoserum/Notcher/releases/latest) · [Compiler depuis les sources](#compiler-depuis-les-sources) · [English](README.md)
+[**Acheter une licence, 5 €**](https://api.sesamekeys.dev/pay/notcher/notcher) · [Télécharger pour Apple silicon](https://github.com/Dacryoserum/Notcher/releases/latest) · [Compiler depuis les sources](#compiler-depuis-les-sources) · [English](README.md)
 
 <br>
 
@@ -55,18 +55,24 @@ SwiftUI + AppKit natif · aucune dépendance · tout reste sur ton Mac.
 
 **Outils** : un Pomodoro avec sa liste de tâches, un calendrier du mois, un miroir caméra, l'historique du presse-papiers (en mémoire seulement, désactivé par défaut), tes Raccourcis, les réglages système (volume et sortie, luminosité, garder le Mac éveillé pour une durée, appareils Bluetooth), un prompteur qui lit une fiche et un convertisseur d'images vers PNG, JPEG, WebP, TIFF ou PDF.
 
+## Prix
+
+**5 €, une fois.** Une licence marche sur 2 Mac, à vie, toutes les mises à jour comprises. Pas d'abonnement et pas d'essai : sans licence, Notcher n'ouvre que sa fenêtre de licence.
+
+[**Acheter une licence**](https://api.sesamekeys.dev/pay/notcher/notcher). La clé arrive par e-mail ; colle-la à la première ouverture de Notcher. Pour la passer sur un autre Mac, désactive l'ancien dans **Réglages → Comportement → Licence**, ou depuis l'espace client dont le lien est dans l'e-mail d'achat. Le paiement et les licences passent par [Sésame](https://sesamekeys.dev).
+
 ## Installer
 
 1. Télécharge `Notcher-<version>-macos-arm64.dmg` depuis la [dernière version](https://github.com/Dacryoserum/Notcher/releases/latest).
 2. Ouvre-le et glisse **Notcher** sur **Applications**.
-3. Ouvre-le. Notcher vit dans la barre des menus, sans icône dans le Dock.
+3. Ouvre-le et colle ta clé de licence. Notcher vit dans la barre des menus, sans icône dans le Dock.
 
 > [!NOTE]
 > L'app est signée « ad hoc » et n'est pas notarisée. Si macOS bloque le premier lancement, ouvre **Réglages Système → Confidentialité et sécurité** et clique sur **Ouvrir quand même**. Une seule fois suffit.
 
 Demande **macOS 14 Sonoma ou plus récent**. La version publiée est compilée pour Apple silicon ; sur un Mac Intel, [compile-la depuis les sources](#compiler-depuis-les-sources). Notcher est fait pour les Mac à encoche, et en dessine une sur les autres écrans.
 
-Notcher se met à jour tout seul : il interroge GitHub une fois par jour, affiche un point vert dans le panneau quand une version est prête et l'installe en un clic depuis les Réglages. Chaque téléchargement est vérifié par une empreinte SHA-256 et une signature ed25519 avant d'être installé.
+Notcher se met à jour tout seul : il interroge GitHub une fois par jour, affiche un point vert dans le panneau quand une version est prête et l'installe en un clic depuis les Réglages. Chaque téléchargement est vérifié par une empreinte SHA-256 et une signature ed25519 avant d'être installé. Les mises à jour ne demandent jamais de licence : même bloqué, Notcher peut installer une nouvelle version depuis son menu.
 
 ## Utilisation
 
@@ -92,11 +98,11 @@ Active Codex dans **Réglages → Services**. Notcher trouve le CLI `codex` tout
 
 ## Confidentialité
 
-Tes fiches, ton dépôt et tes réglages restent sur ton Mac, dans `~/Library/Application Support/Notcher`. Pas de compte, pas de statistiques, pas de pistage. Notcher ne se connecte que pour chercher les mises à jour sur GitHub et récupérer la pochette que ton lecteur de musique indique. L'historique du presse-papiers reste en mémoire et s'efface quand tu le désactives. L'accès au calendrier, à la caméra et à l'automatisation n'est demandé que lorsque tu utilises la fonction qui en a besoin.
+Tes fiches, ton dépôt et tes réglages restent sur ton Mac, dans `~/Library/Application Support/Notcher`. Pas de compte, pas de statistiques, pas de pistage. Notcher se connecte pour chercher les mises à jour sur GitHub, récupérer la pochette que ton lecteur de musique indique, et vérifier sa licence auprès de Sésame (`api.sesamekeys.dev`) à l'activation puis environ une fois par jour. Cette vérification envoie la clé, un identifiant haché du Mac (l'identifiant matériel lui-même ne le quitte jamais), le nom du Mac et les versions de macOS et de Notcher. Une fois activé, Notcher marche hors ligne jusqu'à 14 jours entre deux vérifications. L'historique du presse-papiers reste en mémoire et s'efface quand tu le désactives. L'accès au calendrier, à la caméra et à l'automatisation n'est demandé que lorsque tu utilises la fonction qui en a besoin.
 
 ## Compiler depuis les sources
 
-Il faut les Command Line Tools de Xcode (`xcode-select --install`). La compilation vise le Mac utilisé, Apple silicon ou Intel.
+Il faut les Command Line Tools de Xcode (`xcode-select --install`). La compilation vise le Mac utilisé, Apple silicon ou Intel. Une copie compilée depuis les sources demande une licence, comme la version publiée.
 
 ```sh
 git clone https://github.com/Dacryoserum/Notcher.git
@@ -108,15 +114,17 @@ open dist/Notcher.app
 ### Développement
 
 ```sh
-./Scripts/run.sh            # compilation debug, quitte la copie en cours et lance la nouvelle
+./Scripts/run.sh            # compilation debug, quitte la copie en cours et lance la nouvelle (licence TEST- requise)
 ./Scripts/test.sh           # tests unitaires et d'intégration
 ./Scripts/record-demo.sh    # réenregistre la vidéo et les captures de docs/media (demande ffmpeg)
 ```
 
+Les compilations debug utilisent le mode test de Sésame et n'acceptent que les clés `TEST-` ; les compilations release utilisent le produit live et refusent les clés de test.
+
 | Dossier | |
 |---|---|
 | `Sources/NotcherCore` | La logique sans interface : stockage du dépôt, grille des widgets, lecture des quotas, mises à jour, raccourcis. Entièrement testée. |
-| `Sources/Notcher/App` | Cycle de vie de l'app, la fenêtre du notch et sa géométrie, l'enregistreur de démo. |
+| `Sources/Notcher/App` | Cycle de vie de l'app, le verrou de licence, la fenêtre du notch et sa géométrie, l'enregistreur de démo. |
 | `Sources/Notcher/Services` | Médias, système, agenda, agents, stockage, mises à jour. |
 | `Sources/Notcher/Views` | Les vues SwiftUI de chaque onglet et des réglages. |
 | `App/` | `Info.plist`, l'icône, les textes anglais et français. Le français est la langue source. |
@@ -137,4 +145,6 @@ Les notes affichées dans l'app viennent de `RELEASE_NOTES.md`. La clé privée 
 
 Notcher est un projet indépendant, inspiré de [NotchNook](https://lo.cafe/notchnook). Il n'en reprend ni le code, ni les ressources, ni la marque.
 
-© Dacryoserum. Tous droits réservés. Le code est publié pour que tu puisses le lire, le compiler et signaler des problèmes ; aucune licence de réutilisation n'est accordée.
+## Licence
+
+© Dacryoserum. Le code est disponible sous [Functional Source License 1.1, MIT Future License](LICENSE) (FSL-1.1-MIT) : tu peux le lire, le compiler, le modifier et t'en servir pour tout, sauf pour un produit concurrent. Chaque version passe sous licence MIT deux ans après sa sortie. L'app, elle, est vendue : une copie compilée depuis les sources demande aussi une clé de licence.

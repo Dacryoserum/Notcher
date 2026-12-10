@@ -633,6 +633,7 @@ private struct BehaviorPane: View {
                     }
                 }
             }
+            if let license = model.license { LicenseGroup(gate: license, error: $error) }
         }
     }
     private static let languageAtLaunch = UserDefaults.standard.string(forKey: "appLanguage") ?? "system"
@@ -650,6 +651,68 @@ private struct BehaviorPane: View {
         return NSScreen.screens.compactMap { screen in
             guard let id = (screen.deviceDescription[NSDeviceDescriptionKey("NSScreenNumber")] as? NSNumber)?.intValue, id != 0, seen.insert(id).inserted else { return nil }
             return (id, screen.localizedName)
+        }
+    }
+}
+
+/// The licence of this Mac, and the button that frees its seat for another one.
+private struct LicenseGroup: View {
+    @ObservedObject var gate: LicenseGate
+    @Binding var error: String?
+    @State private var confirming = false
+    @State private var busy = false
+    var body: some View {
+        SettingsGroup(title: "Licence") {
+            SettingsCard {
+                status
+                Divider().overlay(Theme.border)
+                SettingRow(symbol: "laptopcomputer", title: "Ce Mac", subtitle: machine, divider: false) {
+                    CapsuleButton(title: busy ? "Désactivation…" : "Désactiver ce Mac", symbol: "minus.circle") { confirming = true }
+                        .disabled(busy || !gate.isUnlocked)
+                }
+            }
+            Text("Une licence vaut pour 2 Mac. Désactiver ce Mac libère sa place pour un autre ; ta clé reste valable.")
+                .font(.system(size: 11)).foregroundStyle(.secondary).frame(maxWidth: .infinity, alignment: .leading)
+        }
+        .confirmationDialog("Désactiver Notcher sur ce Mac ?", isPresented: $confirming, titleVisibility: .visible) {
+            Button("Désactiver", role: .destructive) { deactivate() }
+            Button("Annuler", role: .cancel) {}
+        } message: {
+            Text("Notcher se bloquera jusqu’à ce que tu saisisses de nouveau ta clé.")
+        }
+    }
+    /// What the buyer wants to see first: the app is activated, and for good.
+    private var status: some View {
+        let on = gate.isUnlocked, tint = on ? Theme.green : Theme.orange
+        return HStack(spacing: 14) {
+            Image(systemName: on ? "checkmark.seal.fill" : "lock.fill").font(.system(size: 22)).foregroundStyle(tint)
+                .frame(width: 46, height: 46).background(tint.opacity(0.12), in: RoundedRectangle(cornerRadius: 12))
+            VStack(alignment: .leading, spacing: 4) {
+                HStack(spacing: 8) {
+                    Text(on ? L("Notcher est activé") : L("Notcher n’est pas activé")).font(.system(size: 15, weight: .semibold))
+                    if gate.license?.isTest == true {
+                        Text(L("Test")).font(.system(size: 10, weight: .semibold)).foregroundStyle(Theme.orange)
+                            .padding(.horizontal, 7).padding(.vertical, 2).background(Theme.orange.opacity(0.14), in: Capsule())
+                    }
+                }
+                Text(on ? L("Achat unique · mises à jour comprises, à vie") : L("Saisis ta clé pour débloquer Notcher."))
+                    .font(.system(size: 11)).foregroundStyle(.secondary)
+            }
+            Spacer(minLength: 0)
+        }
+        .padding(14)
+        .accessibilityElement(children: .combine)
+    }
+    /// The licence id, for support; never the key itself.
+    private var machine: String {
+        guard let license = gate.license else { return L("Non activé") }
+        return L("Activé avec la licence %@", license.id)
+    }
+    /// Once the seat is freed the gate locks, and Notcher starts again on its licence window.
+    private func deactivate() {
+        busy = true; error = nil
+        Task {
+            do { try await gate.deactivate() } catch let failure { error = Licensing.texts().error(failure); busy = false }
         }
     }
 }

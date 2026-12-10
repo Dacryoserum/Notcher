@@ -195,6 +195,8 @@ struct NotchAmbient: Equatable {
     }
     var onGeometryChange: (() -> Void)?
     var openSettings: (() -> Void)?
+    /// The licence of this Mac, for the settings; set by the app delegate.
+    var license: LicenseGate?
     var openPanel: (() -> Void)?
     private var subscriptions = Set<AnyCancellable>()
     private var activityTask: Task<Void, Never>?
