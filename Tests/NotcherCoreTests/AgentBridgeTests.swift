@@ -24,7 +24,8 @@ final class AgentBridgeTests: XCTestCase {
     func testPermissionRequestKeepsOnlyWhatIsNeededToDecide() throws {
         let input = Data(#"{"hook_event_name":"PermissionRequest","session_id":"abc","cwd":"/Users/me/code/shop","transcript_path":"/secret","tool_name":"Bash","tool_input":{"command":"rm -rf node_modules","description":"Remove node_modules"},"permission_suggestions":[]}"#.utf8)
         let request = try XCTUnwrap(ClaudePermissionRequest.parse(input))
-        XCTAssertEqual(request, ClaudePermissionRequest(session: "abc", tool: "Bash", summary: "rm -rf node_modules", note: "Remove node_modules", project: "shop"))
+        XCTAssertEqual(request, ClaudePermissionRequest(session: "abc", tool: "Bash", summary: "rm -rf node_modules", note: "Remove node_modules", project: "shop",
+                                                        toolKey: ClaudeToolKey.make(tool: "Bash", input: ["command": "rm -rf node_modules"])))
         let write = Data((#"{"hook_event_name":"PermissionRequest","session_id":"abc","tool_name":"Write","tool_input":{"file_path":"/tmp/a.txt","content":""# + String(repeating: "x", count: 5000) + #""}}"#).utf8)
         XCTAssertEqual(ClaudePermissionRequest.parse(write)?.summary, "/tmp/a.txt")
         let long = Data((#"{"hook_event_name":"PermissionRequest","session_id":"abc","tool_name":"Bash","tool_input":{"command":""# + String(repeating: "y", count: 5000) + #""}}"#).utf8)
@@ -35,6 +36,33 @@ final class AgentBridgeTests: XCTestCase {
         XCTAssertNil(ClaudePermissionRequest.parse(Data(#"{"hook_event_name":"PreToolUse","session_id":"abc","tool_name":"Bash"}"#.utf8)))
         XCTAssertNil(ClaudePermissionRequest.parse(Data(#"{"hook_event_name":"PermissionRequest","tool_name":"Bash"}"#.utf8)))
         XCTAssertEqual(ClaudePermissionRequest(session: "s", tool: "mcp__github__create_issue", summary: "").toolTitle, "github · create_issue")
+    }
+    /// Claude Code leaves the hook running when the question is answered in the terminal: what follows in the
+    /// session settles it, and nothing else does.
+    func testAQuestionAnsweredInTheTerminalIsSettledByWhatFollows() throws {
+        func event(_ json: String) throws -> ClaudeEvent { try XCTUnwrap(ClaudeEvent.parse(Data(json.utf8))) }
+        let request = try XCTUnwrap(ClaudePermissionRequest.parse(Data(#"{"hook_event_name":"PermissionRequest","session_id":"s","cwd":"/code/shop","tool_name":"Bash","tool_input":{"command":"npm test","description":"Run the tests"}}"#.utf8)))
+        let ran = try event(#"{"hook_event_name":"PostToolUse","session_id":"s","tool_name":"Bash","tool_input":{"command":"npm test","description":"Run the tests"},"tool_response":{"stdout":"ok"}}"#)
+        XCTAssertTrue(request.isSettled(by: ran), "allowed in the terminal: the tool ran")
+        XCTAssertTrue(request.isSettled(by: try event(#"{"hook_event_name":"PostToolUseFailure","session_id":"s","tool_name":"Bash","tool_input":{"command":"npm test"}}"#)))
+        // Another tool finishing meanwhile (tools can run side by side) leaves the question open.
+        XCTAssertFalse(request.isSettled(by: try event(#"{"hook_event_name":"PostToolUse","session_id":"s","tool_name":"Bash","tool_input":{"command":"ls"}}"#)))
+        XCTAssertFalse(request.isSettled(by: try event(#"{"hook_event_name":"PostToolUse","session_id":"s","tool_name":"Read","tool_input":{"file_path":"npm test"}}"#)))
+        XCTAssertFalse(request.isSettled(by: try event(#"{"hook_event_name":"PostToolUse","session_id":"other","tool_name":"Bash","tool_input":{"command":"npm test"}}"#)))
+        // Refused in the terminal: the session moves on to a new prompt, or ends, or waits idle.
+        for kind in [ClaudeEvent.Kind.prompt, .stop, .end] { XCTAssertTrue(request.isSettled(by: ClaudeEvent(kind: kind, session: "s")), kind.rawValue) }
+        XCTAssertTrue(request.isSettled(by: ClaudeEvent(kind: .attention, session: "s", detail: "idle_prompt")))
+        XCTAssertFalse(request.isSettled(by: ClaudeEvent(kind: .attention, session: "s", detail: "permission_prompt")), "the notice of this very question")
+        XCTAssertFalse(request.isSettled(by: ClaudeEvent(kind: .subagentStop, session: "s", agent: "a")))
+        XCTAssertFalse(request.isSettled(by: ClaudeEvent(kind: .stop, session: "other")))
+        // Codex sends no such events: its questions are only settled by their hook.
+        var codex = request; codex.agent = .codex
+        XCTAssertFalse(codex.isSettled(by: ran))
+        // The key names one use of one tool without carrying it: events are broadcast to every app.
+        let key = try XCTUnwrap(ran.toolKey)
+        XCTAssertEqual(key.count, 24)
+        XCTAssertFalse(key.contains("npm"))
+        XCTAssertNil(try event(#"{"hook_event_name":"Stop","session_id":"s"}"#).toolKey)
     }
     func testAnswerIsWrittenTheWayClaudeCodeReadsIt() throws {
         func decision(_ answer: ClaudePermissionAnswer) throws -> [String: Any]? {

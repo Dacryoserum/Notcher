@@ -58,9 +58,11 @@ final class AlertTests: XCTestCase {
     }
     func testHookEventsCarryTheShipActionNotTheCommand() {
         let input = Data(#"{"hook_event_name":"PostToolUse","session_id":"s","tool_name":"Bash","tool_input":{"command":"git push origin secret-branch"}}"#.utf8)
-        XCTAssertEqual(ClaudeEvent.parse(input), ClaudeEvent(kind: .tool, session: "s", detail: "push"))
+        XCTAssertEqual(ClaudeEvent.parse(input), ClaudeEvent(kind: .tool, session: "s", detail: "push",
+                                                             toolKey: ClaudeToolKey.make(tool: "Bash", input: ["command": "git push origin secret-branch"])))
         let failed = Data(#"{"hook_event_name":"PostToolUseFailure","session_id":"s","tool_name":"Bash","tool_input":{"command":"git commit -m x"}}"#.utf8)
-        XCTAssertEqual(ClaudeEvent.parse(failed), ClaudeEvent(kind: .toolFailure, session: "s", detail: "commit"))
+        XCTAssertEqual(ClaudeEvent.parse(failed), ClaudeEvent(kind: .toolFailure, session: "s", detail: "commit",
+                                                              toolKey: ClaudeToolKey.make(tool: "Bash", input: ["command": "git commit -m x"])))
         let edit = Data(#"{"hook_event_name":"PostToolUse","session_id":"s","tool_name":"Edit","tool_input":{"command":"git push"}}"#.utf8)
         XCTAssertEqual(ClaudeEvent.parse(edit)?.detail, nil)
         // A failing tool still means the session is at work.
