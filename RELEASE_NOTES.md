@@ -1,9 +1,7 @@
-## Notcher 1.4.0
+## Notcher 1.5.0
 
-- **Beaucoup plus d'annonces dans le notch fermé** : luminosité, verrouillage des majuscules, batterie faible (20 % et 10 %) ou chargée, écouteurs déconnectés, connexion Internet perdue ou retrouvée, micro utilisé (avec le nom de l'app), caméra allumée, capture d'écran enregistrée ou copiée (macOS, Shottr, CleanShot…), rendez-vous qui commence, fin du maintien en éveil. Aucune ne demande d'autorisation à macOS.
-- **Claude Code** : le notch annonce quand Claude attend ta réponse, et quand il crée un commit, pousse, ouvre une pull request ou déploie (en rouge si ça échoue).
-- **Une annonce, un interrupteur** : Réglages → Comportement → Annonces permet de couper chaque type séparément.
-- **Annonces mieux rangées** : le volume, la luminosité et les majuscules s'ajoutent à droite de ce qui est déjà affiché (la musique par exemple) au lieu de le remplacer. Les autres mettent le logo à gauche et le texte à droite, sans grand vide.
-- **Nouvelle page Agents** : choisis Claude Code, Codex ou les deux à la première visite. Chaque agent a sa page avec ses quotas et ses 30 derniers jours d'utilisation (tokens par jour, sessions, jours actifs, série), lus sur ton Mac.
-- **Un petit compagnon** sur la page de Claude Code : il dort, travaille à son bureau, te fait signe quand Claude t'attend et fait la fête quand il a fini. Chaque sous-agent devient un petit clone à côté de lui. Il te suit, se laisse caresser, attraper et lancer… et il a du caractère si tu l'embêtes trop. À chaque ouverture, tu le surprends en train de faire autre chose.
-- **Musique** : un lecteur laissé en pause en arrière-plan n'occupe plus le notch ; la pochette revient dès que la lecture reprend.
+- **Notcher devient payant : 5 €, une seule fois.** La licence vaut pour 2 Mac, à vie, et toutes les mises à jour à venir sont comprises. Pas d'abonnement, pas de compte : la clé arrive par e-mail après l'achat, colle-la à la première ouverture. Sans licence, Notcher n'affiche que sa fenêtre de licence (les mises à jour restent possibles).
+- **Licence dans les Réglages** : Réglages → Comportement → Licence montre que Notcher est activé et permet de libérer ce Mac pour en activer un autre.
+- **Claude Code** : une permission acceptée ou refusée directement dans le terminal disparaît maintenant du notch. L'annonce « Claude attend ta réponse » est retirée.
+- **Coller fonctionne partout** : ⌘C, ⌘V, ⌘X et ⌘A marchent dans les champs de texte de Notcher.
+- **Code source** sous licence FSL-1.1-MIT : lisible et modifiable pour ton usage, chaque version passe en MIT au bout de deux ans.
